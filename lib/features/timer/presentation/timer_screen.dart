@@ -18,9 +18,13 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
   @override
   void initState() {
     super.initState();
-    // Start the timer immediately when the screen is loaded.
-    // We access the notifier via ref.read and call its start method.
-    ref.read(timerProvider(widget.config).notifier).startTimer();
+
+    Future.delayed(Duration.zero, () {
+      // It's good practice to check if the widget is still mounted.
+      if (mounted) {
+        ref.read(timerProvider(widget.config).notifier).startTimer();
+      }
+    });
   }
 
   @override
