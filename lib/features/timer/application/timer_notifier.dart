@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'audio_service.dart'; // Import our updated service
 import '../domain/workout_config.dart';
-import 'workout_history_service.dart';
+import 'workout_history_service.dart'; // Make sure this is correctly imported
 
 class TimerState {
   const TimerState({
@@ -11,8 +11,9 @@ class TimerState {
     required this.currentRound,
     required this.totalRounds,
     required this.isRunning,
-    required this.currentSet, // [NEW]
-    required this.totalSets, // [NEW]
+    required this.currentSet,
+    required this.totalSets,
+    this.totalWorkoutDuration, // NEW: Add nullable Duration for completion
   });
 
   final int timeLeft;
@@ -20,8 +21,9 @@ class TimerState {
   final int currentRound;
   final int totalRounds;
   final bool isRunning;
-  final int currentSet; // [NEW]
-  final int totalSets; // [NEW]
+  final int currentSet;
+  final int totalSets;
+  final Duration? totalWorkoutDuration; // NEW: Holds the final workout duration
 
   // A copyWith method is great for immutable state management (DRY principle)
   TimerState copyWith({
@@ -30,8 +32,9 @@ class TimerState {
     int? currentRound,
     int? totalRounds,
     bool? isRunning,
-    int? currentSet, // [NEW]
-    int? totalSets, // [NEW]
+    int? currentSet,
+    int? totalSets,
+    Duration? totalWorkoutDuration, // NEW: Add to copyWith
   }) {
     return TimerState(
       timeLeft: timeLeft ?? this.timeLeft,
@@ -39,14 +42,18 @@ class TimerState {
       currentRound: currentRound ?? this.currentRound,
       totalRounds: totalRounds ?? this.totalRounds,
       isRunning: isRunning ?? this.isRunning,
-      currentSet: currentSet ?? this.currentSet, // [NEW]
+      currentSet: currentSet ?? this.currentSet,
       totalSets: totalSets ?? this.totalSets,
+      totalWorkoutDuration: totalWorkoutDuration ?? this.totalWorkoutDuration, // NEW: Copy the duration
     );
   }
 }
 
 class TimerNotifier extends StateNotifier<TimerState> {
-  TimerNotifier(this._config, this._audioService,  this._ref)
+  // Add _workoutStartTime here to track the absolute start time of the workout
+  late DateTime _workoutStartTime;
+
+  TimerNotifier(this._config, this._audioService, this._ref)
       : super(
     TimerState(
       timeLeft: _config.workSeconds,
@@ -56,8 +63,14 @@ class TimerNotifier extends StateNotifier<TimerState> {
       isRunning: false,
       currentSet: 1,
       totalSets: _config.totalSets,
+      totalWorkoutDuration: null, // Initialize as null
     ),
-  );
+  ) {
+    // Initialize _workoutStartTime in the constructor body after super()
+    // It's set here because TimerNotifier is created when the timerProvider is accessed,
+    // which effectively marks the start of the workout logic.
+    _workoutStartTime = DateTime.now();
+  }
 
   final WorkoutConfig _config;
   final AudioService _audioService;
@@ -83,6 +96,7 @@ class TimerNotifier extends StateNotifier<TimerState> {
     state = state.copyWith(isRunning: false);
   }
 
+  // Modified resetTimer to also clear totalWorkoutDuration
   void resetTimer() {
     _timer?.cancel();
     state = TimerState(
@@ -91,13 +105,22 @@ class TimerNotifier extends StateNotifier<TimerState> {
       currentRound: 1,
       totalRounds: _config.totalRounds,
       isRunning: false,
-      currentSet: 1, // [NEW]
-      totalSets: _config.totalSets, //
+      currentSet: 1,
+      totalSets: _config.totalSets,
+      totalWorkoutDuration: null, // Reset duration on timer reset
     );
   }
 
+  // Modified _tick method to handle stop (if you want an explicit stop button to save history)
+  void stopTimer() {
+    _timer?.cancel();
+    _ref.read(historyLogsProvider.notifier).addLog(_config); // Log even on early stop
+    final duration = DateTime.now().difference(_workoutStartTime);
+    state = state.copyWith(timeLeft: 0, phase: 'DONE', isRunning: false, totalWorkoutDuration: duration);
+  }
+
+
   void _tick() {
-    // Play countdown sound based on the current phase.
     final isLastSet = state.currentSet == _config.totalSets;
     final isLastRound = state.currentRound == _config.totalRounds;
 
@@ -123,16 +146,19 @@ class TimerNotifier extends StateNotifier<TimerState> {
   }
 
   void _switchPhase() {
-
     final isLastRound = state.currentRound == _config.totalRounds;
     final isLastSet = state.currentSet == _config.totalSets;
-
+    final workoutDuration = DateTime.now().difference(_workoutStartTime);
     if (state.phase == 'WORK') {
       if (isLastRound && isLastSet) {
         // Workout is fully complete.
         _timer?.cancel();
-        _ref.read(historyLogsProvider.notifier).addLog(_config);
-        state = state.copyWith(timeLeft: 0, phase: 'DONE', isRunning: false);
+        _ref.read(historyLogsProvider.notifier).addLog(_config); // Log the workout
+        state = state.copyWith(
+            timeLeft: 0,
+            phase: 'DONE',
+            isRunning: false,
+            totalWorkoutDuration: workoutDuration); // Set the final duration
       } else {
         // Go to a normal rest period.
         state = state.copyWith(timeLeft: _config.restSeconds, phase: 'REST');
