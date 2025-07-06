@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../application/workout_storage_service.dart';
+import '../application/workout_history_service.dart';
 import '../domain/workout_config.dart';
 import 'load_workout_screen.dart';
 import 'timer_screen.dart';
+import 'history_screen.dart';
 
 // Changed to a ConsumerStatefulWidget to interact with Riverpod for saving/loading
 class SetupScreen extends ConsumerStatefulWidget {
@@ -39,11 +41,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       totalSets: _numberOfSets,
     );
 
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => TimerScreen(config: config),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => TimerScreen(config: config)));
   }
 
   // Logic to save the current workout configuration
@@ -96,7 +96,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     if (selectedConfig != null) {
       setState(() {
         _workSeconds = selectedConfig.workSeconds;
-        // [FIXED] Corrected the typo from selected_config to selectedConfig
         _restSeconds = selectedConfig.restSeconds;
         _roundsPerSet = selectedConfig.totalRounds;
         _numberOfSets = selectedConfig.totalSets;
@@ -106,6 +105,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   @override
   Widget build(BuildContext context) {
+
+    final historyServiceAsync = ref.watch(workoutHistoryServiceProvider);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Craft Your HIIT Challenge'),
@@ -113,6 +115,15 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         elevation: 4,
         // The Save/Load buttons are now in the AppBar for easy access
         actions: [
+          IconButton(
+            icon: const Icon(Icons.history_outlined),
+            tooltip: 'Workout History',
+            onPressed: () {
+              Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const HistoryScreen()));
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.save_alt_outlined),
             tooltip: 'Save Workout',
@@ -142,16 +153,16 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               const SizedBox(height: 20),
               Text(
                 'Set Your Intervals',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 16),
               _buildNumberStepper(
                 label: 'Work Sprint (seconds)',
                 value: _workSeconds,
-                onChanged: (newValue) => setState(() => _workSeconds = newValue),
+                onChanged: (newValue) =>
+                    setState(() => _workSeconds = newValue),
                 minValue: 5,
                 maxValue: 300,
               ),
@@ -159,23 +170,24 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               _buildNumberStepper(
                 label: 'Recovery Break (seconds)',
                 value: _restSeconds,
-                onChanged: (newValue) => setState(() => _restSeconds = newValue),
+                onChanged: (newValue) =>
+                    setState(() => _restSeconds = newValue),
                 minValue: 5,
                 maxValue: 300,
               ),
               const SizedBox(height: 24),
               Text(
                 'Structure Your Challenge',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 16),
               _buildNumberStepper(
                 label: 'Rounds Per Set',
                 value: _roundsPerSet,
-                onChanged: (newValue) => setState(() => _roundsPerSet = newValue),
+                onChanged: (newValue) =>
+                    setState(() => _roundsPerSet = newValue),
                 minValue: 1,
                 maxValue: 20,
               ),
@@ -183,19 +195,21 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               _buildNumberStepper(
                 label: 'Number of Sets',
                 value: _numberOfSets,
-                onChanged: (newValue) => setState(() => _numberOfSets = newValue),
+                onChanged: (newValue) =>
+                    setState(() => _numberOfSets = newValue),
                 minValue: 1,
                 maxValue: 10,
               ),
               const SizedBox(height: 30),
               Container(
-                padding:
-                const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 20,
+                ),
                 decoration: BoxDecoration(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .secondaryContainer
-                      .withOpacity(0.3),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.secondaryContainer.withOpacity(0.3),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -203,29 +217,31 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                   children: [
                     Text(
                       'Estimated Workout Time:',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w500),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     Text(
                       _getEstimatedTotalTime(),
-                      style:
-                      Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 30),
               ElevatedButton(
-                onPressed: _startWorkout,
+                // [FIX] Disable the button while the service is loading.
+                onPressed: historyServiceAsync.isLoading ? null : _startWorkout,
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 18),
                   textStyle: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.bold),
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -233,7 +249,17 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                   foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   elevation: 5,
                 ),
-                child: const Text('LET\'S GO!'),
+                // [FIX] Show a loading indicator or the text.
+                child: historyServiceAsync.isLoading
+                    ? const SizedBox(
+                  height: 28,
+                  width: 28,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 3,
+                  ),
+                )
+                    : const Text('LET\'S GO!'),
               ),
               const SizedBox(height: 20),
             ],
@@ -254,10 +280,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
+        Text(label, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -276,10 +299,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               ),
               Text(
                 '$value',
-                style: Theme.of(context)
-                    .textTheme
-                    .displaySmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(
+                  context,
+                ).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold),
               ),
               IconButton(
                 icon: const Icon(Icons.add_circle_outline, size: 28),

@@ -1,18 +1,31 @@
 import 'dart:convert';
-// A simple, immutable data class to hold workout settings.
+import 'package:hive/hive.dart'; // Import Hive
+
+part 'workout_config.g.dart'; // This file will be generated
+
+@HiveType(typeId: 0) // Assign a unique typeId
 class WorkoutConfig {
+  @HiveField(0) // Assign unique field indices
+  final int workSeconds;
+
+  @HiveField(1)
+  final int restSeconds;
+
+  @HiveField(2)
+  final int totalRounds;
+
+  @HiveField(3)
+  final int totalSets;
+
+  // The constructor remains the same
   const WorkoutConfig({
     required this.workSeconds,
     required this.restSeconds,
     required this.totalRounds,
-    required this.totalSets, // [NEW]
+    required this.totalSets,
   });
 
-  final int workSeconds;
-  final int restSeconds;
-  final int totalRounds;
-  final int totalSets; // [NEW]
-
+  // JSON methods are still useful for shared_preferences, so we keep them.
   String toJson() {
     return jsonEncode({
       'workSeconds': workSeconds,
@@ -22,7 +35,6 @@ class WorkoutConfig {
     });
   }
 
-  // [NEW] Factory constructor to create an object from a JSON string.
   factory WorkoutConfig.fromJson(String jsonString) {
     final map = jsonDecode(jsonString) as Map<String, dynamic>;
     return WorkoutConfig(
@@ -32,5 +44,4 @@ class WorkoutConfig {
       totalSets: map['totalSets'] as int,
     );
   }
-
 }

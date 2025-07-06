@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'audio_service.dart'; // Import our updated service
 import '../domain/workout_config.dart';
+import 'workout_history_service.dart';
 
 class TimerState {
   const TimerState({
@@ -45,7 +46,7 @@ class TimerState {
 }
 
 class TimerNotifier extends StateNotifier<TimerState> {
-  TimerNotifier(this._config, this._audioService)
+  TimerNotifier(this._config, this._audioService,  this._ref)
       : super(
     TimerState(
       timeLeft: _config.workSeconds,
@@ -60,6 +61,7 @@ class TimerNotifier extends StateNotifier<TimerState> {
 
   final WorkoutConfig _config;
   final AudioService _audioService;
+  final Ref _ref;
   Timer? _timer;
 
   @override
@@ -129,7 +131,7 @@ class TimerNotifier extends StateNotifier<TimerState> {
       if (isLastRound && isLastSet) {
         // Workout is fully complete.
         _timer?.cancel();
-
+        _ref.read(historyLogsProvider.notifier).addLog(_config);
         state = state.copyWith(timeLeft: 0, phase: 'DONE', isRunning: false);
       } else {
         // Go to a normal rest period.
@@ -160,6 +162,6 @@ class TimerNotifier extends StateNotifier<TimerState> {
 final timerProvider = StateNotifierProvider.autoDispose
     .family<TimerNotifier, TimerState, WorkoutConfig>((ref, config) {
   final audioService = ref.watch(audioServiceProvider);
-  // The fix is here: pass both 'config' and 'audioService' in the correct order.
-  return TimerNotifier(config, audioService);
+  // We pass the 'ref' itself so the notifier can access other providers.
+  return TimerNotifier(config, audioService, ref);
 });
