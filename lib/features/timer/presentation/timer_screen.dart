@@ -73,6 +73,12 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
               ),
               const SizedBox(height: 20),
               Text(
+                'Set ${timerState.currentSet} / ${timerState.totalSets}',
+                style: TextStyle(
+                    fontSize: 24, color: textColor.withOpacity(0.8)),
+              ),
+              const SizedBox(height: 5),
+              Text(
                 'Round ${timerState.currentRound} / ${timerState.totalRounds}',
                 style: TextStyle(
                     fontSize: 24, color: textColor.withOpacity(0.8)),
@@ -105,6 +111,16 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                     ),
                     iconSize: 80,
                     onPressed: () => notifier.resetTimer(),
+                  ),
+                  const SizedBox(width: 20),
+                  IconButton(
+                    icon: Icon(
+                      Icons.stop_circle_outlined, // Changed icon
+                      color: textColor,
+                    ),
+                    iconSize: 80,
+                    // Changed action to navigate back to the setup screen.
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               )

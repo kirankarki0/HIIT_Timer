@@ -15,6 +15,9 @@ class _SetupScreenState extends State<SetupScreen> {
   final _workController = TextEditingController(text: '30');
   final _restController = TextEditingController(text: '10');
   final _roundsController = TextEditingController(text: '8');
+
+  // [NEW] Add a controller for the number of sets.
+  final _setsController = TextEditingController(text: '1');
   final _formKey = GlobalKey<FormState>();
 
   @override
@@ -22,6 +25,8 @@ class _SetupScreenState extends State<SetupScreen> {
     _workController.dispose();
     _restController.dispose();
     _roundsController.dispose();
+    // [NEW] Dispose the new controller.
+    _setsController.dispose();
     super.dispose();
   }
 
@@ -32,6 +37,8 @@ class _SetupScreenState extends State<SetupScreen> {
         workSeconds: int.parse(_workController.text),
         restSeconds: int.parse(_restController.text),
         totalRounds: int.parse(_roundsController.text),
+        // [NEW] Pass the number of sets to the config.
+        totalSets: int.parse(_setsController.text),
       );
 
       // Navigate to the TimerScreen, passing the config.
@@ -70,7 +77,13 @@ class _SetupScreenState extends State<SetupScreen> {
             const SizedBox(height: 20),
             _buildTextField(
               controller: _roundsController,
-              label: 'Number of Rounds',
+              label: 'Rounds per Set', // Updated label for clarity
+            ),
+            const SizedBox(height: 20),
+            // [NEW] Add the new input field to the UI.
+            _buildTextField(
+              controller: _setsController,
+              label: 'Number of Sets',
             ),
             const SizedBox(height: 40),
             ElevatedButton(

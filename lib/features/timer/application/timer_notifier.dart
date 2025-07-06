@@ -10,6 +10,8 @@ class TimerState {
     required this.currentRound,
     required this.totalRounds,
     required this.isRunning,
+    required this.currentSet, // [NEW]
+    required this.totalSets, // [NEW]
   });
 
   final int timeLeft;
@@ -17,6 +19,8 @@ class TimerState {
   final int currentRound;
   final int totalRounds;
   final bool isRunning;
+  final int currentSet; // [NEW]
+  final int totalSets; // [NEW]
 
   // A copyWith method is great for immutable state management (DRY principle)
   TimerState copyWith({
@@ -25,6 +29,8 @@ class TimerState {
     int? currentRound,
     int? totalRounds,
     bool? isRunning,
+    int? currentSet, // [NEW]
+    int? totalSets, // [NEW]
   }) {
     return TimerState(
       timeLeft: timeLeft ?? this.timeLeft,
@@ -32,6 +38,8 @@ class TimerState {
       currentRound: currentRound ?? this.currentRound,
       totalRounds: totalRounds ?? this.totalRounds,
       isRunning: isRunning ?? this.isRunning,
+      currentSet: currentSet ?? this.currentSet, // [NEW]
+      totalSets: totalSets ?? this.totalSets,
     );
   }
 }
@@ -45,6 +53,8 @@ class TimerNotifier extends StateNotifier<TimerState> {
       currentRound: 1,
       totalRounds: _config.totalRounds,
       isRunning: false,
+      currentSet: 1,
+      totalSets: _config.totalSets,
     ),
   );
 
@@ -79,17 +89,24 @@ class TimerNotifier extends StateNotifier<TimerState> {
       currentRound: 1,
       totalRounds: _config.totalRounds,
       isRunning: false,
+      currentSet: 1, // [NEW]
+      totalSets: _config.totalSets, //
     );
   }
 
   void _tick() {
     // Play countdown sound based on the current phase.
+    final isLastSet = state.currentSet == _config.totalSets;
+    final isLastRound = state.currentRound == _config.totalRounds;
+
     if (state.timeLeft <= 4 && state.timeLeft > 1) {
       if (state.phase == 'WORK') {
         if (state.currentRound < state.totalRounds) {
           _audioService.playRestCountdownSound();
-        }else{
+        }else if(isLastRound && isLastSet){
           _audioService.playWorkOutCompleteSound();
+        } else if(isLastRound){
+          _audioService.playSetCompleteSound();
         }
       } else if (state.phase == 'REST') {
         _audioService.playWorkCountdownSound();
@@ -104,26 +121,32 @@ class TimerNotifier extends StateNotifier<TimerState> {
   }
 
   void _switchPhase() {
+
+    final isLastRound = state.currentRound == _config.totalRounds;
+    final isLastSet = state.currentSet == _config.totalSets;
+
     if (state.phase == 'WORK') {
-      // Finished a work interval, switch to REST
-      if (state.currentRound < _config.totalRounds) {
-        // If not the final round, switch to REST.
-        state = state.copyWith(
-          timeLeft: _config.restSeconds,
-          phase: 'REST',
-        );
-      } else {
+      if (isLastRound && isLastSet) {
+        // Workout is fully complete.
         _timer?.cancel();
-        state = state.copyWith(
-          timeLeft: 0,
-          phase: 'DONE',
-          isRunning: false,
-        );
+
+        state = state.copyWith(timeLeft: 0, phase: 'DONE', isRunning: false);
+      } else {
+        // Go to a normal rest period.
+        state = state.copyWith(timeLeft: _config.restSeconds, phase: 'REST');
       }
     } else if (state.phase == 'REST') {
       // Finished a rest interval
-      if (state.currentRound < _config.totalRounds) {
-        // Start the next round
+      if (isLastRound) {
+        // End of a set. Start the next set.
+        state = state.copyWith(
+          timeLeft: _config.workSeconds,
+          phase: 'WORK',
+          currentRound: 1, // Reset rounds
+          currentSet: state.currentSet + 1, // Increment sets
+        );
+      } else {
+        // Just start the next round in the current set.
         state = state.copyWith(
           timeLeft: _config.workSeconds,
           phase: 'WORK',

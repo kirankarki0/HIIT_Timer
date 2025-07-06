@@ -17,6 +17,10 @@ class AudioService {
     await _player.play(AssetSource('audio/workout_complete.mp3'));
   }
 
+  Future<void> playSetCompleteSound() async {
+    await _player.play(AssetSource('audio/set_complete.mp3'));
+  }
+
   void dispose() {
     _player.dispose();
   }
