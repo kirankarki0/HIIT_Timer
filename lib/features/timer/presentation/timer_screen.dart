@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../application/timer_notifier.dart';
 import '../domain/workout_config.dart';
 import 'package:lottie/lottie.dart';
+import 'package:wakelock_plus/wakelock_plus.dart'; // [MODIFIED] Import the new package
 
 class TimerScreen extends ConsumerStatefulWidget {
   const TimerScreen({super.key, required this.config});
@@ -26,8 +27,28 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
     });
   }
 
+
+  @override
+  void dispose() {
+    // It's good practice to ensure the wakelock is disabled when the screen is disposed.
+    WakelockPlus.disable();
+    super.dispose();
+  }
+
+
   @override
   Widget build(BuildContext context) {
+
+    ref.listen<TimerState>(timerProvider(widget.config), (previous, next) {
+      // Enable wakelock if the timer is running and not done.
+      // Disable it if the timer is paused or the workout is complete.
+      if (next.isRunning && next.phase != 'DONE') {
+        WakelockPlus.enable();
+      } else {
+        WakelockPlus.disable();
+      }
+    });
+
     final timerState = ref.watch(timerProvider(widget.config));
 
     // The background color changes based on the phase.
