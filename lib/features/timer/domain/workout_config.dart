@@ -17,12 +17,16 @@ class WorkoutConfig {
   @HiveField(3)
   final int totalSets;
 
+  @HiveField(4)
+  final int getReadyCountdown;
+
   // The constructor remains the same
   const WorkoutConfig({
     required this.workSeconds,
     required this.restSeconds,
     required this.totalRounds,
     required this.totalSets,
+    required this.getReadyCountdown,
   });
 
   // JSON methods are still useful for shared_preferences, so we keep them.
@@ -32,6 +36,7 @@ class WorkoutConfig {
       'restSeconds': restSeconds,
       'totalRounds': totalRounds,
       'totalSets': totalSets,
+      'getReadyCountdown': getReadyCountdown,
     });
   }
 
@@ -42,6 +47,7 @@ class WorkoutConfig {
       restSeconds: map['restSeconds'] as int,
       totalRounds: map['totalRounds'] as int,
       totalSets: map['totalSets'] as int,
+      getReadyCountdown: map['getReadyCountdown'] as int,
     );
   }
 }

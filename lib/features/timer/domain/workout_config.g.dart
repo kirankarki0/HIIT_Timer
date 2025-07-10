@@ -21,13 +21,14 @@ class WorkoutConfigAdapter extends TypeAdapter<WorkoutConfig> {
       restSeconds: fields[1] as int,
       totalRounds: fields[2] as int,
       totalSets: fields[3] as int,
+      getReadyCountdown: fields[4] as int,
     );
   }
 
   @override
   void write(BinaryWriter writer, WorkoutConfig obj) {
     writer
-      ..writeByte(4)
+      ..writeByte(5)
       ..writeByte(0)
       ..write(obj.workSeconds)
       ..writeByte(1)
@@ -35,7 +36,9 @@ class WorkoutConfigAdapter extends TypeAdapter<WorkoutConfig> {
       ..writeByte(2)
       ..write(obj.totalRounds)
       ..writeByte(3)
-      ..write(obj.totalSets);
+      ..write(obj.totalSets)
+      ..writeByte(4)
+      ..write(obj.getReadyCountdown);
   }
 
   @override

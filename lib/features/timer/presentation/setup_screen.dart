@@ -42,6 +42,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       restSeconds: _restSeconds,
       totalRounds: _roundsPerSet,
       totalSets: _numberOfSets,
+      getReadyCountdown: _startDelaySeconds,
     );
 
     // Navigate to the new countdown screen first
@@ -86,6 +87,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                   restSeconds: _restSeconds,
                   totalRounds: _roundsPerSet,
                   totalSets: _numberOfSets,
+                  getReadyCountdown: _startDelaySeconds,
                 );
                 // Use ref to access the provider and save the workout
                 ref

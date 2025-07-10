@@ -5,7 +5,7 @@ import 'features/timer/presentation/setup_screen.dart';
 
 // main is now async
 void main() async {
-  // Ensure Flutter is ready
+  // Ensure Flutter widgets are initialized before any plugin calls
   WidgetsFlutterBinding.ensureInitialized();
   // Initialize Hive for local storage
   await Hive.initFlutter();
@@ -21,7 +21,9 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'HIIT Timer',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color.fromARGB(255, 209, 75, 98),
+        ),
         useMaterial3: true,
       ),
       home: const SetupScreen(),
