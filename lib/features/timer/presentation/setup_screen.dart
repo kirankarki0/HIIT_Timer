@@ -6,6 +6,7 @@ import '../domain/workout_config.dart';
 import 'load_workout_screen.dart';
 import 'timer_screen.dart';
 import 'history_screen.dart';
+import 'widgets/number_stepper.dart';
 
 // Changed to a ConsumerStatefulWidget to interact with Riverpod for saving/loading
 class SetupScreen extends ConsumerStatefulWidget {
@@ -105,7 +106,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-
     final historyServiceAsync = ref.watch(workoutHistoryServiceProvider);
 
     return Scaffold(
@@ -158,7 +158,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 16),
-              _buildNumberStepper(
+              NumberStepper(
                 label: 'Work Sprint (seconds)',
                 value: _workSeconds,
                 onChanged: (newValue) =>
@@ -167,7 +167,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 maxValue: 300,
               ),
               const SizedBox(height: 16),
-              _buildNumberStepper(
+              NumberStepper(
                 label: 'Recovery Break (seconds)',
                 value: _restSeconds,
                 onChanged: (newValue) =>
@@ -183,7 +183,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 16),
-              _buildNumberStepper(
+              NumberStepper(
                 label: 'Rounds Per Set',
                 value: _roundsPerSet,
                 onChanged: (newValue) =>
@@ -192,7 +192,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 maxValue: 20,
               ),
               const SizedBox(height: 16),
-              _buildNumberStepper(
+              NumberStepper(
                 label: 'Number of Sets',
                 value: _numberOfSets,
                 onChanged: (newValue) =>
@@ -252,13 +252,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 // [FIX] Show a loading indicator or the text.
                 child: historyServiceAsync.isLoading
                     ? const SizedBox(
-                  height: 28,
-                  width: 28,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 3,
-                  ),
-                )
+                        height: 28,
+                        width: 28,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 3,
+                        ),
+                      )
                     : const Text('LET\'S GO!'),
               ),
               const SizedBox(height: 20),
@@ -266,53 +266,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  // Helper method for the number stepper UI component
-  Widget _buildNumberStepper({
-    required String label,
-    required int value,
-    required ValueChanged<int> onChanged,
-    int minValue = 1,
-    int maxValue = 100,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade400),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              IconButton(
-                icon: const Icon(Icons.remove_circle_outline, size: 28),
-                onPressed: value > minValue ? () => onChanged(value - 1) : null,
-                color: Theme.of(context).colorScheme.primary,
-                disabledColor: Colors.grey.shade300,
-              ),
-              Text(
-                '$value',
-                style: Theme.of(
-                  context,
-                ).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              IconButton(
-                icon: const Icon(Icons.add_circle_outline, size: 28),
-                onPressed: value < maxValue ? () => onChanged(value + 1) : null,
-                color: Theme.of(context).colorScheme.primary,
-                disabledColor: Colors.grey.shade300,
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
