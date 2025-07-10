@@ -8,6 +8,7 @@ class NumberStepper extends StatelessWidget {
     required this.onChanged,
     this.minValue = 1,
     this.maxValue = 100,
+    this.step = 1,
   });
 
   final String label;
@@ -15,6 +16,7 @@ class NumberStepper extends StatelessWidget {
   final ValueChanged<int> onChanged;
   final int minValue;
   final int maxValue;
+  final int step;
 
   void _showSliderDialog(BuildContext context) {
     int? dialogValue = value;
@@ -39,12 +41,19 @@ class NumberStepper extends StatelessWidget {
                     value: (dialogValue ?? value).toDouble(),
                     min: minValue.toDouble(),
                     max: maxValue.toDouble(),
-                    divisions: (maxValue - minValue) > 0
-                        ? (maxValue - minValue)
+                    divisions: (maxValue - minValue) ~/ step > 0
+                        ? (maxValue - minValue) ~/ step
                         : null,
                     label: (dialogValue ?? value).round().toString(),
                     onChanged: (newValue) {
-                      setState(() => dialogValue = newValue.round());
+                      // Snap to the nearest step value
+                      final snappedValue = (newValue / step).round() * step;
+                      setState(
+                        () => dialogValue = snappedValue.clamp(
+                          minValue,
+                          maxValue,
+                        ),
+                      );
                     },
                   ),
                 ],
@@ -88,7 +97,9 @@ class NumberStepper extends StatelessWidget {
             children: [
               IconButton(
                 icon: const Icon(Icons.remove_circle_outline, size: 28),
-                onPressed: value > minValue ? () => onChanged(value - 1) : null,
+                onPressed: value > minValue
+                    ? () => onChanged((value - step).clamp(minValue, maxValue))
+                    : null,
                 color: theme.colorScheme.primary,
                 disabledColor: Colors.grey.shade300,
               ),
@@ -106,7 +117,9 @@ class NumberStepper extends StatelessWidget {
               ),
               IconButton(
                 icon: const Icon(Icons.add_circle_outline, size: 28),
-                onPressed: value < maxValue ? () => onChanged(value + 1) : null,
+                onPressed: value < maxValue
+                    ? () => onChanged((value + step).clamp(minValue, maxValue))
+                    : null,
                 color: theme.colorScheme.primary,
                 disabledColor: Colors.grey.shade300,
               ),

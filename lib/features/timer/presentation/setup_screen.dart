@@ -6,6 +6,7 @@ import '../domain/workout_config.dart';
 import 'load_workout_screen.dart';
 import 'timer_screen.dart';
 import 'history_screen.dart';
+import 'countdown_screen.dart';
 import 'widgets/number_stepper.dart';
 
 // Changed to a ConsumerStatefulWidget to interact with Riverpod for saving/loading
@@ -21,6 +22,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   int _restSeconds = 30;
   int _roundsPerSet = 3;
   int _numberOfSets = 3;
+  int _startDelaySeconds = 10; // Add state for the start delay
 
   // Method to calculate and format the estimated total workout time
   String _getEstimatedTotalTime() {
@@ -42,9 +44,20 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       totalSets: _numberOfSets,
     );
 
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => TimerScreen(config: config)));
+    // Navigate to the new countdown screen first
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => CountdownScreen(
+          duration: Duration(seconds: _startDelaySeconds),
+          onFinished: () {
+            // When countdown finishes, replace it with the TimerScreen
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (_) => TimerScreen(config: config)),
+            );
+          },
+        ),
+      ),
+    );
   }
 
   // Logic to save the current workout configuration
@@ -165,6 +178,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     setState(() => _workSeconds = newValue),
                 minValue: 5,
                 maxValue: 300,
+                step: 5,
               ),
               const SizedBox(height: 16),
               NumberStepper(
@@ -174,6 +188,17 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     setState(() => _restSeconds = newValue),
                 minValue: 5,
                 maxValue: 300,
+                step: 5,
+              ),
+              const SizedBox(height: 20),
+              NumberStepper(
+                label: 'Get Ready Countdown (seconds)',
+                value: _startDelaySeconds,
+                onChanged: (newValue) =>
+                    setState(() => _startDelaySeconds = newValue),
+                minValue: 3,
+                maxValue: 60,
+                step: 1,
               ),
               const SizedBox(height: 24),
               Text(
