@@ -114,7 +114,6 @@ class TimerNotifier extends StateNotifier<TimerState> {
   // Modified _tick method to handle stop (if you want an explicit stop button to save history)
   void stopTimer() {
     _timer?.cancel();
-    _ref.read(historyLogsProvider.notifier).addLog(_config); // Log even on early stop
     final duration = DateTime.now().difference(_workoutStartTime);
     state = state.copyWith(timeLeft: 0, phase: 'DONE', isRunning: false, totalWorkoutDuration: duration);
   }
@@ -153,7 +152,6 @@ class TimerNotifier extends StateNotifier<TimerState> {
       if (isLastRound && isLastSet) {
         // Workout is fully complete.
         _timer?.cancel();
-        _ref.read(historyLogsProvider.notifier).addLog(_config); // Log the workout
         state = state.copyWith(
             timeLeft: 0,
             phase: 'DONE',

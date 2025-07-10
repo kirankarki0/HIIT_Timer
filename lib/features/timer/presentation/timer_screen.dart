@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../application/timer_notifier.dart';
 import '../domain/workout_config.dart';
+import '../application/workout_history_service.dart'; // Make sure this is correctly imported
+
 import 'package:lottie/lottie.dart';
 import 'package:wakelock_plus/wakelock_plus.dart'; // [MODIFIED] Import the new package
 
@@ -295,6 +297,9 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                     // Assuming popping until the SetupScreen or a named route
                     // Ensure you pop the current TimerScreen off the stack.
                     // If SetupScreen is the first route, popUntil works.
+                    ref
+                        .read(historyLogsProvider.notifier)
+                        .addLog(widget.config);
                     Navigator.of(context).popUntil((route) => route.isFirst);
                   },
                   style: ElevatedButton.styleFrom(
@@ -314,11 +319,26 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min, // Keep row content minimal
                     children: [
-                      const Text('START ANOTHER WORKOUT'),
+                      const Text('SAVE WORKOUT'),
                       const SizedBox(width: 10),
                       Icon(Icons.play_arrow_rounded, size: 28), // Play icon
                     ],
                   ),
+                ),
+                const SizedBox(height: 16),
+                TextButton(
+                  onPressed: () {
+                    // Just navigate back, don't save
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                  },
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.white.withOpacity(0.8),
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  child: const Text('Discard and Exit'),
                 ),
                 const SizedBox(height: 20), // Bottom padding
               ],
